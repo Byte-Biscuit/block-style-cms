@@ -1,3 +1,5 @@
+import type { Instrumentation } from "next";
+
 export async function register() {
     if (process.env.NEXT_RUNTIME === "nodejs") {
         // Check required environment variables
@@ -10,16 +12,6 @@ export async function register() {
             );
             process.exit(1);
         }
-
-        // Catch unhandled errors
-        process.on("unhandledRejection", (reason, promise) => {
-            console.error("🔴 Unhandled Rejection at:", promise);
-            console.error("🔴 Reason:", reason);
-        });
-
-        process.on("uncaughtException", (error) => {
-            console.error("🔴 Uncaught Exception:", error);
-        });
 
         // Dynamically import fs module, only used in server-side environment
         const fs = await import("node:fs/promises");
@@ -47,3 +39,29 @@ export async function register() {
         console.log("✅ Directories initialized");
     }
 }
+
+/**
+ * Official Next.js server request error hook (App/Pages Router, Route Handlers,
+ * Server Actions, Proxy). Use this instead of raw `process.on` for request-scoped errors.
+ */
+export const onRequestError: Instrumentation.onRequestError = async (
+    err,
+    request,
+    context
+) => {
+    const message = err instanceof Error ? err.message : String(err);
+    const digest =
+        typeof err === "object" && err !== null && "digest" in err
+            ? String((err as { digest?: unknown }).digest)
+            : undefined;
+
+    console.error("[onRequestError]", {
+        method: request.method,
+        path: request.path,
+        routerKind: context.routerKind,
+        routePath: context.routePath,
+        routeType: context.routeType,
+        message,
+        ...(digest ? { digest } : {}),
+    });
+};

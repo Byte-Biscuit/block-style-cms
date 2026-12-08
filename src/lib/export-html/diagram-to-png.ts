@@ -1,6 +1,7 @@
 import { LRUCache } from "lru-cache";
 import sharp, { type Sharp } from "sharp";
 import { sha256Hex } from "@/lib/hash";
+import { getSharedServerWindow } from "@/lib/server-dom";
 import { stripSvgForRaster } from "./strip-svg";
 
 const MAX_EDGE = 1600;
@@ -32,7 +33,14 @@ type SvgMeasureEl = {
     getAttribute: (name: string) => string | null;
 };
 
+const SVG_POLYFILLS_KEY = Symbol.for("block-style-cms.svgMeasurePolyfills");
+
 function installSvgMeasurePolyfills(window: Window & typeof globalThis): void {
+    const markedWindow = window as Window &
+        typeof globalThis & { [SVG_POLYFILLS_KEY]?: boolean };
+    if (markedWindow[SVG_POLYFILLS_KEY]) return;
+    markedWindow[SVG_POLYFILLS_KEY] = true;
+
     const svgProto = window.SVGElement?.prototype as
         | (SVGElement & { getBBox?: () => DOMRect })
         | undefined;
@@ -108,9 +116,9 @@ function installSvgMeasurePolyfills(window: Window & typeof globalThis): void {
     }
 }
 
-function bindDomGlobals(window: Window & typeof globalThis): void {
+function bindMermaidDomGlobals(window: Window & typeof globalThis): void {
+    // `window` and `document` are owned by `getSharedServerWindow()`; never swap them.
     const keys = [
-        "document",
         "DOMParser",
         "XMLSerializer",
         "HTMLElement",
@@ -122,12 +130,9 @@ function bindDomGlobals(window: Window & typeof globalThis): void {
         "CSSStyleSheet",
     ] as const;
 
-    Object.defineProperty(globalThis, "window", {
-        value: window,
-        configurable: true,
-        writable: true,
-    });
+    const globalRecord = globalThis as Record<string, unknown>;
     for (const key of keys) {
+        if (globalRecord[key] !== undefined) continue;
         const value = window[key as keyof typeof window];
         if (value === undefined) continue;
         try {
@@ -140,11 +145,13 @@ function bindDomGlobals(window: Window & typeof globalThis): void {
             // already non-configurable
         }
     }
-    Object.defineProperty(globalThis, "getComputedStyle", {
-        value: window.getComputedStyle.bind(window),
-        configurable: true,
-        writable: true,
-    });
+    if (typeof globalThis.getComputedStyle === "undefined") {
+        Object.defineProperty(globalThis, "getComputedStyle", {
+            value: window.getComputedStyle.bind(window),
+            configurable: true,
+            writable: true,
+        });
+    }
     installSvgMeasurePolyfills(window);
 }
 
@@ -153,11 +160,8 @@ async function ensureMermaid(): Promise<
 > {
     if (!mermaidReady) {
         mermaidReady = (async () => {
-            const { JSDOM } = await import("jsdom");
-            const dom = new JSDOM("<!DOCTYPE html><html><body></body></html>", {
-                pretendToBeVisual: true,
-            });
-            bindDomGlobals(dom.window as unknown as Window & typeof globalThis);
+            const sharedWindow = getSharedServerWindow();
+            bindMermaidDomGlobals(sharedWindow);
             const mod = await import("mermaid");
             mod.default.initialize({
                 startOnLoad: false,

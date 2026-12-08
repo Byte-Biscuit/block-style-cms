@@ -54,3 +54,4 @@ deploy.json
 .venv/
 __pycache__/
 tmp/
+.vitest/

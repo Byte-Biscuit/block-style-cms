@@ -113,22 +113,24 @@ function headingTagForLevel(
     return "h4";
 }
 
-function listItemHasNestedList(block: ExportBlock): boolean {
-    return (block.children ?? []).some(
-        (c) => c.type === "bulletListItem" || c.type === "numberedListItem"
+function isListBlockType(type: string): boolean {
+    return (
+        type === "bulletListItem" ||
+        type === "numberedListItem" ||
+        type === "checkListItem"
     );
+}
+
+function listItemHasNestedList(block: ExportBlock): boolean {
+    return (block.children ?? []).some((c) => isListBlockType(c.type));
 }
 
 function nonListChildren(block: ExportBlock): ExportBlock[] {
-    return (block.children ?? []).filter(
-        (c) => c.type !== "bulletListItem" && c.type !== "numberedListItem"
-    );
+    return (block.children ?? []).filter((c) => !isListBlockType(c.type));
 }
 
 function nestedListChildren(block: ExportBlock): ExportBlock[] {
-    return (block.children ?? []).filter(
-        (c) => c.type === "bulletListItem" || c.type === "numberedListItem"
-    );
+    return (block.children ?? []).filter((c) => isListBlockType(c.type));
 }
 
 function contentAsInline(content: unknown): InlineItem[] {
@@ -253,32 +255,14 @@ async function renderListGroup(
         const nested = nestedListChildren(item);
         const extra = await blocksToHtml(nonListChildren(item), opts);
 
-        if (listTag === "ol" && nested.length > 0) {
-            parts.push(`<p><strong>${n}. ${text}</strong></p>${extra}`);
-            n += 1;
-            const bullets = nested.filter((c) => c.type === "bulletListItem");
-            const numbers = nested.filter((c) => c.type === "numberedListItem");
-            if (bullets.length) {
-                parts.push(await renderListGroup(bullets, "ul", opts));
-            }
-            if (numbers.length) {
-                parts.push(await renderListGroup(numbers, "ol", opts));
-            }
-        } else if (nested.length > 0) {
-            parts.push(`<p>${text}</p>${extra}`);
-            const bullets = nested.filter((c) => c.type === "bulletListItem");
-            const numbers = nested.filter((c) => c.type === "numberedListItem");
-            if (bullets.length) {
-                parts.push(await renderListGroup(bullets, "ul", opts));
-            }
-            if (numbers.length) {
-                parts.push(await renderListGroup(numbers, "ol", opts));
-            }
-        } else if (listTag === "ol") {
+        if (listTag === "ol") {
             parts.push(`<p><strong>${n}. ${text}</strong></p>${extra}`);
             n += 1;
         } else {
             parts.push(`<p>${text}</p>${extra}`);
+        }
+        if (nested.length > 0) {
+            parts.push(await blocksToHtml(nested, opts));
         }
     }
     return parts.join("");
@@ -410,6 +394,7 @@ async function renderBlock(
         }
         case "bulletListItem":
         case "numberedListItem":
+        case "checkListItem":
             return "";
         default:
             return "";
@@ -427,33 +412,26 @@ export async function blocksToHtml(
     if (!blocks?.length) return "";
 
     const out: string[] = [];
-    let bulletGroup: ExportBlock[] = [];
-    let numberedGroup: ExportBlock[] = [];
+    type ListKind = "bulletListItem" | "numberedListItem" | "checkListItem";
+    let activeKind: ListKind | null = null;
+    let activeGroup: ExportBlock[] = [];
 
-    const flushBullets = async () => {
-        if (!bulletGroup.length) return;
-        out.push(await renderListGroup(bulletGroup, "ul", opts));
-        bulletGroup = [];
-    };
-    const flushNumbered = async () => {
-        if (!numberedGroup.length) return;
-        out.push(await renderListGroup(numberedGroup, "ol", opts));
-        numberedGroup = [];
-    };
     const flushAll = async () => {
-        await flushBullets();
-        await flushNumbered();
+        if (!activeKind || !activeGroup.length) return;
+        const listTag = activeKind === "numberedListItem" ? "ol" : "ul";
+        out.push(await renderListGroup(activeGroup, listTag, opts));
+        activeKind = null;
+        activeGroup = [];
     };
 
     for (const block of blocks) {
-        if (block.type === "bulletListItem") {
-            await flushNumbered();
-            bulletGroup.push(block);
-            continue;
-        }
-        if (block.type === "numberedListItem") {
-            await flushBullets();
-            numberedGroup.push(block);
+        if (isListBlockType(block.type)) {
+            const kind = block.type as ListKind;
+            if (activeKind !== kind) {
+                await flushAll();
+                activeKind = kind;
+            }
+            activeGroup.push(block);
             continue;
         }
         await flushAll();

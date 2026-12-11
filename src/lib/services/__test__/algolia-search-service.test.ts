@@ -98,4 +98,25 @@ describe("convertBlocksToAlgoliaMarkdown", () => {
         expect(markdown).toContain("$$E=mc^2$$");
         expect(markdown).toContain("a+b");
     });
+
+    it("indexes checkListItem and nested children", () => {
+        const markdown = convertBlocksToAlgoliaMarkdown([
+            {
+                type: "checkListItem",
+                props: { checked: false },
+                content: [{ type: "text", text: "Parent check", styles: {} }],
+                children: [
+                    {
+                        type: "checkListItem",
+                        props: { checked: true },
+                        content: [
+                            { type: "text", text: "Child check", styles: {} },
+                        ],
+                    },
+                ],
+            },
+        ] as LocalBlock[]);
+
+        expect(markdown).toBe("- [ ] Parent check\n  - [x] Child check");
+    });
 });

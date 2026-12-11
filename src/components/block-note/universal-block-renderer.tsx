@@ -4,6 +4,9 @@ import type { LocalBlock as Block } from "@/block-note/schema";
 import BulletListItem, {
     type BulletListItemBlock,
 } from "./renderer/bullet-list-item";
+import CheckListItem, {
+    type CheckListItemBlock,
+} from "./renderer/check-list-item";
 import CodeBlock from "./renderer/code-block";
 import Divider from "./renderer/divider";
 import EnhancedAudio, {
@@ -134,6 +137,17 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({
     if (block.type === "table") {
         return <TableRender block={block} className={className || undefined} />;
     }
+    // checklist item (single-block fallback outside BlockListRenderer)
+    if (block.type === "checkListItem") {
+        return (
+            <ul className="mb-4 list-none space-y-2 pl-1">
+                <CheckListItem
+                    block={block}
+                    className={className || undefined}
+                />
+            </ul>
+        );
+    }
     return null;
 };
 
@@ -164,8 +178,11 @@ export const BlockListRenderer: React.FC<BlockListRendererProps> = ({
     if (!blocks || blocks.length === 0) return null;
 
     const result: React.ReactNode[] = [];
-    let currentBulletGroup: BulletListItemBlock[] = [];
-    let currentNumberedGroup: NumberedListBlock[] = [];
+    type ActiveListGroup =
+        | { kind: "bullet"; items: BulletListItemBlock[] }
+        | { kind: "numbered"; items: NumberedListBlock[] }
+        | { kind: "check"; items: CheckListItemBlock[] };
+    let activeList: ActiveListGroup | null = null;
     let headingIndex = startHeadingIndex;
 
     // Dynamically compute styles for the current nesting level
@@ -173,14 +190,16 @@ export const BlockListRenderer: React.FC<BlockListRendererProps> = ({
     const currentBulletClass = BULLET_STYLES[level % BULLET_STYLES.length];
     const currentNumberClass = NUMBER_STYLES[level % NUMBER_STYLES.length];
 
-    const flushBulletGroup = () => {
-        if (currentBulletGroup.length > 0) {
+    const flushAllGroups = () => {
+        if (!activeList) return;
+        const firstId = activeList.items[0].id;
+        if (activeList.kind === "bullet") {
             result.push(
                 <ul
-                    key={`bullet-group-${currentBulletGroup[0].id}`}
+                    key={`bullet-group-${firstId}`}
                     className={`mb-4 space-y-2 pl-6 ${currentBulletClass}`}
                 >
-                    {currentBulletGroup.map((item) => (
+                    {activeList.items.map((item) => (
                         <BulletListItem
                             key={item.id}
                             block={item}
@@ -189,18 +208,13 @@ export const BlockListRenderer: React.FC<BlockListRendererProps> = ({
                     ))}
                 </ul>
             );
-            currentBulletGroup = [];
-        }
-    };
-
-    const flushNumberedGroup = () => {
-        if (currentNumberedGroup.length > 0) {
+        } else if (activeList.kind === "numbered") {
             result.push(
                 <ol
-                    key={`numbered-group-${currentNumberedGroup[0].id}`}
+                    key={`numbered-group-${firstId}`}
                     className={`mb-4 space-y-2 pl-6 ${currentNumberClass}`}
                 >
-                    {currentNumberedGroup.map((item) => (
+                    {activeList.items.map((item) => (
                         <NumberedListItem
                             key={item.id}
                             block={item}
@@ -209,22 +223,44 @@ export const BlockListRenderer: React.FC<BlockListRendererProps> = ({
                     ))}
                 </ol>
             );
-            currentNumberedGroup = [];
+        } else {
+            result.push(
+                <ul
+                    key={`check-group-${firstId}`}
+                    className="mb-4 list-none space-y-2 pl-1"
+                >
+                    {activeList.items.map((item) => (
+                        <CheckListItem
+                            key={item.id}
+                            block={item}
+                            level={level}
+                        />
+                    ))}
+                </ul>
+            );
         }
-    };
-
-    const flushAllGroups = () => {
-        flushBulletGroup();
-        flushNumberedGroup();
+        activeList = null;
     };
 
     blocks.forEach((block) => {
         if (block.type === "bulletListItem") {
-            flushNumberedGroup();
-            currentBulletGroup.push(block);
+            if (activeList?.kind !== "bullet") {
+                flushAllGroups();
+                activeList = { kind: "bullet", items: [] };
+            }
+            activeList.items.push(block);
         } else if (block.type === "numberedListItem") {
-            flushBulletGroup();
-            currentNumberedGroup.push(block);
+            if (activeList?.kind !== "numbered") {
+                flushAllGroups();
+                activeList = { kind: "numbered", items: [] };
+            }
+            activeList.items.push(block);
+        } else if (block.type === "checkListItem") {
+            if (activeList?.kind !== "check") {
+                flushAllGroups();
+                activeList = { kind: "check", items: [] };
+            }
+            activeList.items.push(block);
         } else {
             flushAllGroups();
             /**

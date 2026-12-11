@@ -98,6 +98,16 @@ export function convertBlocksToAlgoliaMarkdown(blocks: LocalBlock[]): string {
             case "checkListItem": {
                 const checked = props?.checked ? "x" : " ";
                 lines.push(`- [${checked}] ${content}`);
+                if (block.children && block.children.length > 0) {
+                    const childMarkdown = convertBlocksToAlgoliaMarkdown(
+                        block.children
+                    );
+                    const indented = childMarkdown
+                        .split("\n")
+                        .map((line) => (line ? `  ${line}` : ""))
+                        .join("\n");
+                    lines.push(indented);
+                }
                 break;
             }
 

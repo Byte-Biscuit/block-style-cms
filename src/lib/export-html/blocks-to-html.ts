@@ -1,4 +1,4 @@
-import { diagramBlockToPngUrl } from "./diagram-from-article";
+import { diagramBlockToPngUrl, isSiteSvgImage } from "./diagram-from-article";
 import { escapeAttr, escapeHtml } from "./html-escape";
 import { type InlineItem, inlineToHtml } from "./inline-to-html";
 import { absolutizeUrl } from "./resolve-base-url";
@@ -357,6 +357,25 @@ async function renderBlock(
             return codeBlockHtml(codeFromBlock(block));
         case "enhancedImage": {
             const src = String(block.props?.url ?? block.props?.src ?? "");
+            if (isSiteSvgImage(src)) {
+                let url: string | null = null;
+                try {
+                    url = diagramFigureUrl(block, opts);
+                } catch (err) {
+                    console.warn(
+                        "[export-html] svg image url build failed:",
+                        err
+                    );
+                }
+                if (!url) return "";
+                return figureHtml(
+                    url,
+                    String(
+                        block.props?.alt ?? block.props?.caption ?? "Diagram"
+                    ),
+                    String(block.props?.caption ?? "")
+                );
+            }
             if (!src || !isStaticRasterUrl(src)) return "";
             let abs = absolutizeUrl(src, opts.baseUrl);
             if (/\.svg(\?|#|$)/i.test(abs) || /^data:/i.test(abs)) return "";

@@ -230,11 +230,30 @@ describe("blocksToHtml", () => {
         expect(html).toContain("<figcaption>Cap</figcaption>");
     });
 
-    it("skips svg image urls", async () => {
+    it("rasterizes uploaded svg images via diagram png", async () => {
+        const blocks: ExportBlock[] = [
+            {
+                id: "img-svg",
+                type: "enhancedImage",
+                props: { url: "/images/icon.svg", alt: "Icon" },
+            },
+        ];
+        const html = await blocksToHtml(blocks, baseOpts);
+        expect(html).toBe(
+            '<figure><img src="https://studio.xiyue.space/images/svg-test.png" alt="Icon" /></figure>'
+        );
+    });
+
+    it("skips svg images without block id and external svg urls", async () => {
         const blocks: ExportBlock[] = [
             {
                 type: "enhancedImage",
                 props: { url: "/images/icon.svg", alt: "Icon" },
+            },
+            {
+                id: "ext",
+                type: "enhancedImage",
+                props: { url: "https://cdn.example.com/a.svg" },
             },
         ];
         const html = await blocksToHtml(blocks, baseOpts);

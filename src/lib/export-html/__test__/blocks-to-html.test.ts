@@ -432,6 +432,42 @@ describe("blocksToHtml", () => {
         );
         expect(html).not.toContain("<table");
     });
+
+    it("renders checkListItem blocks as plain list items in default and flattened modes", async () => {
+        const blocks: ExportBlock[] = [
+            {
+                type: "checkListItem",
+                props: { checked: false },
+                content: [
+                    {
+                        type: "text",
+                        text: "SECURITY_HEADERS",
+                        styles: { code: true },
+                    },
+                    { type: "text", text: " in place" },
+                ],
+                children: [
+                    {
+                        type: "checkListItem",
+                        props: { checked: true },
+                        content: [{ type: "text", text: "Sub item done" }],
+                    },
+                ],
+            },
+        ];
+
+        const defaultHtml = await blocksToHtml(blocks, baseOpts);
+        expect(defaultHtml).toContain("<ul>");
+        expect(defaultHtml).toContain("<li><code>SECURITY_HEADERS</code>");
+        expect(defaultHtml).toContain("<li>Sub item done</li>");
+        expect(defaultHtml).not.toMatch(/[☐☑]/);
+
+        const mediumHtml = await blocksToHtml(blocks, mediumOpts);
+        expect(mediumHtml).toContain("<p><code>SECURITY_HEADERS</code>");
+        expect(mediumHtml).toContain("<ul><li>Sub item done</li></ul>");
+        expect(mediumHtml).not.toMatch(/[☐☑]/);
+        expect(mediumHtml).not.toMatch(/<ul>[\s\S]*<ul>/);
+    });
 });
 
 describe("tableBlockToPngBuffer", () => {

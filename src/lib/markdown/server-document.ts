@@ -1,9 +1,6 @@
-import { getDocument } from "@blocknote/server-util/dom";
+import { getSharedServerDocument } from "@/lib/server-dom";
 
-let document: Document | undefined;
-
-/** One JSDOM document. 0.57 throws if two editors bind different documents. */
+/** One process-wide JSDOM document. 0.57 throws if editors/Mermaid bind different documents. */
 export function serverBlockNoteDocument(): Document {
-    document ??= getDocument();
-    return document;
+    return getSharedServerDocument();
 }

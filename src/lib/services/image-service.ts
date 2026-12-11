@@ -1,10 +1,12 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import DOMPurify from "dompurify";
 import sharp, { type Metadata, type Sharp } from "sharp";
 import slugify from "slugify";
 import { v4 as uuidv4 } from "uuid";
 import { sha256Hex } from "@/lib/hash";
 import { optimizePexelsImageUrl } from "@/lib/pexels-utils";
+import { getSharedServerWindow } from "@/lib/server-dom";
 import { systemConfigService } from "@/lib/services/system-config-service";
 import { ALLOWED_IMAGE_MIME_TYPES, IMAGE_DIR, META_DIR } from "@/settings";
 import type {
@@ -82,6 +84,21 @@ function generateSEOFriendlyFilename(
 }
 
 /**
+ * Strip scripts, event handlers, javascript: URLs and foreignObject from an
+ * uploaded SVG. Serialized with XMLSerializer because DOMPurify's HTML output
+ * emits entities like `&nbsp;` that are invalid in a standalone .svg file.
+ */
+export function sanitizeSvgFile(raw: string): string | null {
+    const win = getSharedServerWindow();
+    const body = DOMPurify(win).sanitize(raw, {
+        USE_PROFILES: { svg: true, svgFilters: true },
+        RETURN_DOM: true,
+    }) as HTMLElement;
+    const root = body.querySelector("svg");
+    return root ? new win.XMLSerializer().serializeToString(root) : null;
+}
+
+/**
  * Validate file MIME type and size.
  */
 function validateFile(file: File): void {
@@ -128,14 +145,17 @@ async function uploadImage(
 
     // Keep SVG as-is; convert all other formats to WebP.
     const isSvg = file.type === "image/svg+xml";
-    const outputFormat = isSvg ? "svg" : "webp";
     const extension = isSvg ? ".svg" : ".webp";
 
     let outputBuffer: Buffer;
     let finalMetadata: { width?: number; height?: number; format?: string };
 
     if (isSvg) {
-        outputBuffer = buffer;
+        const clean = sanitizeSvgFile(buffer.toString("utf-8"));
+        if (!clean) {
+            throw new Error("Invalid SVG: no <svg> root element");
+        }
+        outputBuffer = Buffer.from(clean, "utf-8");
         finalMetadata = {
             width: metadata.width || 0,
             height: metadata.height || 0,
@@ -190,7 +210,7 @@ async function uploadImage(
         size: outputBuffer.length,
         width: finalMetadata.width || 0,
         height: finalMetadata.height || 0,
-        mimeType: `image/${outputFormat}`,
+        mimeType: isSvg ? "image/svg+xml" : "image/webp",
         uploadedAt: new Date().toISOString(),
         contentHash,
     };

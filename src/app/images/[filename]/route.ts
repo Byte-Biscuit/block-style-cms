@@ -110,6 +110,12 @@ function needsProcessing(options: ImageServeOptions): boolean {
     );
 }
 
+// ponytail: also matches legacy "image/svg" metadata written before uploads used
+// "image/svg+xml"; drop once no stored records carry the old value.
+function isSvgMime(mimeType: string): boolean {
+    return mimeType.startsWith("image/svg");
+}
+
 function contentTypeFor(
     mimeType: string,
     options: ImageServeOptions,
@@ -118,7 +124,28 @@ function contentTypeFor(
     if (processed) {
         return normalizeMime(`image/${options.f || "jpeg"}`);
     }
+    if (isSvgMime(mimeType)) return "image/svg+xml";
     return normalizeMime(mimeType);
+}
+
+/** Opened directly, an SVG is a document: block scripts and plugins in it. */
+const SVG_CSP =
+    "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox";
+
+function imageHeaders(
+    contentType: string,
+    init: Record<string, string>
+): Headers {
+    const headers = new Headers({
+        "Content-Type": contentType,
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "public, max-age=31536000, immutable",
+        ...init,
+    });
+    if (contentType === "image/svg+xml") {
+        headers.set("Content-Security-Policy", SVG_CSP);
+    }
+    return headers;
 }
 
 /**
@@ -152,14 +179,17 @@ export async function GET(
 
         const imageInfo = await ImageService.getImageInfo(sourceFilename);
         if (!imageInfo) {
-            return NextResponse.json({ error: "Image not found" }, { status: 404 });
+            return NextResponse.json(
+                { error: "Image not found" },
+                { status: 404 }
+            );
         }
 
         const process = needsProcessing(options);
         let imageBuffer: Buffer;
         let contentType: string;
 
-        if (process && imageInfo.mimeType !== "image/svg") {
+        if (process && !isSvgMime(imageInfo.mimeType)) {
             try {
                 imageBuffer = await ImageService.processImage(sourceFilename, {
                     width: options.w,
@@ -195,10 +225,8 @@ export async function GET(
         }
 
         const etag = etagFor(imageInfo.filename, imageInfo.size, options);
-        const headers = new Headers({
-            "Content-Type": contentType,
+        const headers = imageHeaders(contentType, {
             "Content-Length": String(imageBuffer.byteLength),
-            "Cache-Control": "public, max-age=31536000, immutable",
             ETag: etag,
             "Last-Modified": new Date(imageInfo.uploadedAt).toUTCString(),
         });
@@ -220,7 +248,10 @@ export async function GET(
         return new NextResponse(imageBuffer as BodyInit, { headers });
     } catch (error) {
         console.error("Error fetching image:", error);
-        return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+        return NextResponse.json(
+            { error: "Internal server error" },
+            { status: 500 }
+        );
     }
 }
 
@@ -253,7 +284,7 @@ export async function HEAD(
         }
 
         const process =
-            needsProcessing(options) && imageInfo.mimeType !== "image/svg";
+            needsProcessing(options) && !isSvgMime(imageInfo.mimeType);
         const contentType = contentTypeFor(
             imageInfo.mimeType,
             options,
@@ -261,9 +292,7 @@ export async function HEAD(
         );
         const etag = etagFor(imageInfo.filename, imageInfo.size, options);
 
-        const headers = new Headers({
-            "Content-Type": contentType,
-            "Cache-Control": "public, max-age=31536000, immutable",
+        const headers = imageHeaders(contentType, {
             ETag: etag,
             "Last-Modified": new Date(imageInfo.uploadedAt).toUTCString(),
             "X-Image-Width": imageInfo.width.toString(),

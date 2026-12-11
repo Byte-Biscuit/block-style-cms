@@ -1,4 +1,8 @@
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { validateFileSecurity } from "@/lib/file-utils";
 import { articleService } from "@/lib/services/article-service";
+import { IMAGE_DIR } from "@/settings";
 import { mermaidCodeToPngBuffer, svgMarkupToPngBuffer } from "./diagram-to-png";
 import { absolutizeUrl } from "./resolve-base-url";
 import { tableBlockToPngBuffer } from "./table-to-png";
@@ -17,6 +21,11 @@ type LooseBlock = {
     content?: unknown;
     children?: LooseBlock[];
 };
+
+/** Uploaded `/images/*.svg`: importers reject SVG, so it is rasterized via `/export/diagram/...`. */
+export function isSiteSvgImage(src: string): boolean {
+    return src.startsWith("/images/") && /\.svg(\?|#|$)/i.test(src);
+}
 
 export function isSafeDiagramId(id: string): boolean {
     return ID_RE.test(id);
@@ -81,6 +90,20 @@ export async function renderDiagramBlockPng(
 
     if (block.type === "table") {
         return tableBlockToPngBuffer(block.content);
+    }
+
+    if (block.type === "enhancedImage") {
+        const src = String(block.props?.url ?? block.props?.src ?? "");
+        if (!isSiteSvgImage(src)) throw new Error("Block is not a diagram");
+        const filename = src.slice("/images/".length).split(/[?#]/)[0];
+        if (!validateFileSecurity(filename).isValid) {
+            throw new Error("Invalid image filename");
+        }
+        const markup = await fs.readFile(
+            path.join(IMAGE_DIR, filename),
+            "utf8"
+        );
+        return svgMarkupToPngBuffer(markup);
     }
 
     const code = codeFromBlock(block).trim();

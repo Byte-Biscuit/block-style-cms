@@ -549,7 +549,7 @@ export default function PostListPage() {
                                                 <Typography
                                                     variant="body1"
                                                     sx={{
-                                                        color: "text.secondary"
+                                                        color: "text.secondary",
                                                     }}
                                                 >
                                                     {t("table.noData")}
@@ -596,6 +596,25 @@ export default function PostListPage() {
                                                                 )}
                                                                 ]{" "}
                                                                 {article.title}
+                                                                {article.featured && (
+                                                                    <Chip
+                                                                        label="FEATURED"
+                                                                        size="small"
+                                                                        sx={{
+                                                                            ml: 1,
+                                                                            height: 20,
+                                                                            fontSize:
+                                                                                "0.65rem",
+                                                                            fontWeight: 600,
+                                                                            letterSpacing:
+                                                                                "0.04em",
+                                                                            bgcolor:
+                                                                                "#fdf1ec",
+                                                                            color: "#c85a32",
+                                                                            border: "1px solid #f5d2c5",
+                                                                        }}
+                                                                    />
+                                                                )}
                                                             </Typography>
                                                         </Tooltip>
                                                         <Typography
@@ -608,8 +627,9 @@ export default function PostListPage() {
                                                                     "hidden",
 
                                                                 textOverflow:
-                                                                    "ellipsis"
-                                                            }}>
+                                                                    "ellipsis",
+                                                            }}
+                                                        >
                                                             {article.slug}
                                                         </Typography>
                                                     </Box>
@@ -845,8 +865,9 @@ export default function PostListPage() {
                                     variant="body2"
                                     sx={{
                                         color: "text.secondary",
-                                        order: { xs: 2, sm: 1 }
-                                    }}>
+                                        order: { xs: 2, sm: 1 },
+                                    }}
+                                >
                                     {t("pagination.totalWithPage", {
                                         total,
                                         current: pageIndex,
@@ -877,7 +898,7 @@ export default function PostListPage() {
                                 <Typography
                                     variant="body2"
                                     sx={{
-                                        color: "text.secondary"
+                                        color: "text.secondary",
                                     }}
                                 >
                                     {t("pagination.total", { total })}

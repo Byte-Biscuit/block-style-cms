@@ -40,22 +40,20 @@ export default function SiteInfoForm({
     cancelLabel,
 }: SiteInfoFormProps) {
     const t = useTranslations("configuration.siteInfo");
-    const [formData, setFormData] = useState<SiteInfoConfig>(
-        initialData || {
-            baseUrl: "",
-            contact: {
-                email: "",
-                wechat: "",
-                x: "",
-                telegram: "",
-                discord: "",
-                whatsapp: "",
-                linkedin: "",
-                github: "",
-                medium: "",
-            },
-        }
-    );
+    const [formData, setFormData] = useState<SiteInfoConfig>(() => ({
+        baseUrl: initialData?.baseUrl ?? "",
+        contact: {
+            email: initialData?.contact?.email ?? "",
+            wechat: initialData?.contact?.wechat ?? "",
+            x: initialData?.contact?.x ?? "",
+            telegram: initialData?.contact?.telegram ?? "",
+            discord: initialData?.contact?.discord ?? "",
+            whatsapp: initialData?.contact?.whatsapp ?? "",
+            linkedin: initialData?.contact?.linkedin ?? "",
+            github: initialData?.contact?.github ?? "",
+            medium: initialData?.contact?.medium ?? "",
+        },
+    }));
 
     useEffect(() => {
         if (!formData.baseUrl && typeof window !== "undefined") {

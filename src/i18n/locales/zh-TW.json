@@ -759,7 +759,6 @@
                 }
             }
         },
-
         "article_form": {
             "sections": {
                 "basic": "基本資訊",
@@ -778,7 +777,8 @@
                 "addKeyword": "新增關鍵字",
                 "addTag": "新增標籤",
                 "publishNow": "立即發布",
-                "mediumExportUrl": "Medium 匯出連結"
+                "mediumExportUrl": "Medium 匯出連結",
+                "featured": "主頁精選"
             },
             "placeholders": {
                 "title": "請輸入文章標題",
@@ -796,7 +796,8 @@
                     "published": "文章將立即對外公開",
                     "draft": "文章將儲存為草稿"
                 },
-                "mediumExport": "將此連結貼到 Medium → Import a story。草稿也可匯入，無需先在本站公開發佈。"
+                "mediumExport": "將此連結貼到 Medium → Import a story。草稿也可匯入，無需先在本站公開發佈。",
+                "featured": "在主頁頂部主推位展示（多篇精選時取最新更新）"
             },
             "buttons": {
                 "generateSlug": "AI 生成 Slug",
@@ -818,7 +819,6 @@
                 "keywordsCommaNote": "將中文逗號替換為英文逗號"
             }
         },
-
         "cover_image_selector": {
             "title": "封面圖片",
             "input": {
@@ -853,7 +853,6 @@
                 "removeConfirm": "確定要移除這張圖片嗎？"
             }
         },
-
         "pexels_image_picker": {
             "title": "選擇Pexels圖片",
             "search": {
@@ -877,7 +876,6 @@
                 "loadImagesFailed": "載入圖片失敗"
             }
         },
-
         "giphy_gif_picker": {
             "title": "從 Giphy 選擇",
             "attribution": "Powered By GIPHY",
@@ -904,7 +902,6 @@
                 "searchFailed": "載入 Giphy 結果失敗"
             }
         },
-
         "block_note_editor": {
             "fullscreen": {
                 "browser": "全螢幕模式",
@@ -920,7 +917,6 @@
                 "exitFullscreen": "退出全螢幕時出錯"
             }
         },
-
         "validation": {
             "article": {
                 "id": {
@@ -1081,7 +1077,13 @@
             "title": "最新文章",
             "more": "更多文章",
             "emptyTitle": "未找到文章",
-            "emptyDescription": "當前語言暫無可用文章。"
+            "emptyDescription": "當前語言暫無可用文章。",
+            "featuredBadge": "精選",
+            "aboutEyebrow": "關於本站",
+            "topicsTitle": "熱門標籤",
+            "allTags": "查看全部標籤",
+            "allTagsShort": "全部",
+            "readingTime": "{minutes} 分鐘閱讀"
         },
         "article": {
             "summary": "摘要",
@@ -1198,7 +1200,6 @@
             "and": "與",
             "present": "目前"
         },
-
         "search": {
             "placeholder": "搜尋文章、教學等內容...",
             "title": "搜尋文章",

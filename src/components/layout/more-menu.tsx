@@ -1,5 +1,5 @@
 "use client";
-import { GitHub, Login, MoreHoriz } from "@mui/icons-material";
+import { DashboardOutlined, GitHub, MoreHoriz } from "@mui/icons-material";
 import {
     IconButton,
     ListItemIcon,
@@ -51,6 +51,7 @@ export default function MoreMenu({
                 anchorEl={anchorEl}
                 open={Boolean(anchorEl)}
                 onClose={handleClose}
+                disableScrollLock
                 anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                 transformOrigin={{ vertical: "top", horizontal: "right" }}
                 slotProps={{
@@ -83,7 +84,7 @@ export default function MoreMenu({
                 <Link href={manageHref} className={itemCls}>
                     <MenuItem onClick={handleClose}>
                         <ListItemIcon sx={{ color: "inherit" }}>
-                            <Login fontSize="small" />
+                            <DashboardOutlined fontSize="small" />
                         </ListItemIcon>
                         <ListItemText>{manageLabel}</ListItemText>
                     </MenuItem>

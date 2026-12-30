@@ -1,11 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import Link from "@/components/link";
 import { systemConfigService } from "@/lib/services/system-config-service";
 import type { ChannelItem } from "@/types/system-config";
 import ChannelDropdown from "./channel-dropdown";
-
-const navItemLinkTwCls =
-    "hover:text-primary-500 dark:hover:text-primary-400 font-medium text-gray-900 dark:text-gray-100 whitespace-nowrap";
+import ChannelNavLink from "./channel-nav-link";
 
 interface ChannelNavProps {
     maxVisibleItems?: number; // 最多显示几个，超出则折叠
@@ -31,22 +28,41 @@ export default async function ChannelNav({
     };
 
     return (
-        <div className="ml-4 hidden items-center gap-x-6 leading-5 sm:flex">
+        <nav
+            aria-label={t("channel.title")}
+            className="hidden items-center justify-center gap-x-3 py-1 leading-5 sm:flex lg:gap-x-4"
+        >
             {/* 直接显示的 channels */}
-            {visibleChannels.map((channel) => (
-                <Link
+            {visibleChannels.map((channel, index) => (
+                <div
                     key={`nav-${channel.id}`}
-                    className={navItemLinkTwCls}
-                    href={getChannelHref(channel)}
+                    className="inline-flex items-center gap-x-3 lg:gap-x-4"
                 >
-                    {t(`channel.${channel.id}.title`)}
-                </Link>
+                    {index > 0 && (
+                        <span
+                            aria-hidden="true"
+                            className="h-1 w-1 shrink-0 rounded-full bg-zinc-300 dark:bg-zinc-600"
+                        />
+                    )}
+                    <ChannelNavLink
+                        href={getChannelHref(channel)}
+                        label={t(`channel.${channel.id}.title`)}
+                    />
+                </div>
             ))}
 
             {/* 折叠的 channels */}
             {hiddenChannels.length > 0 && (
-                <ChannelDropdown channels={hiddenChannels} />
+                <div className="inline-flex items-center gap-x-3 lg:gap-x-4">
+                    {visibleChannels.length > 0 && (
+                        <span
+                            aria-hidden="true"
+                            className="h-1 w-1 shrink-0 rounded-full bg-zinc-300 dark:bg-zinc-600"
+                        />
+                    )}
+                    <ChannelDropdown channels={hiddenChannels} />
+                </div>
             )}
-        </div>
+        </nav>
     );
 }

@@ -21,10 +21,14 @@ export default function LocaleLayout({
         >
             <div
                 id="site-wrapper"
-                className="flex min-h-screen flex-col bg-white text-black antialiased dark:bg-gray-950 dark:text-white"
+                className="flex min-h-screen flex-col bg-white text-black antialiased has-[[data-home-shell]]:bg-editorial-canvas dark:bg-gray-950 dark:text-white dark:has-[[data-home-shell]]:bg-editorial-canvas-dark"
             >
                 <Header />
-                <main className={`${container.main} flex-1`}>{children}</main>
+                <main
+                    className={`${container.main} flex-1 has-[[data-home-shell]]:xl:max-w-7xl`}
+                >
+                    {children}
+                </main>
                 <Footer />
             </div>
             <FloatingActionButtons />

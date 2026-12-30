@@ -1,4 +1,4 @@
-import { Login } from "@mui/icons-material";
+import { DashboardOutlined } from "@mui/icons-material";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "@/components/link";
 import { button } from "@/lib/style-classes";
@@ -14,7 +14,7 @@ const ManageIconButton = async () => {
             title={t("manage")}
             className={button.icon}
         >
-            <Login />
+            <DashboardOutlined />
         </Link>
     );
 };

@@ -93,8 +93,8 @@ export function sanitizeSvgFile(raw: string): string | null {
     const body = DOMPurify(win).sanitize(raw, {
         USE_PROFILES: { svg: true, svgFilters: true },
         RETURN_DOM: true,
-    }) as HTMLElement;
-    const root = body.querySelector("svg");
+    }) as HTMLElement | null;
+    const root = body?.querySelector("svg");
     return root ? new win.XMLSerializer().serializeToString(root) : null;
 }
 

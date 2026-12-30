@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { computeReadingTime } from "@/lib/reading-time";
 import { algoliaSearchService } from "@/lib/services/algolia-search-service";
 import { ARTICLE_DIR, META_DIR } from "@/settings";
 import {
@@ -36,6 +37,7 @@ class ArticleService {
             throw new Error("Article ID is required");
         }
         article.keywords = keywordsFromTags(article.tags, article.keywords);
+        article.readingTime = computeReadingTime(article.content);
         const articleFile = this.getArticleFile(article.id);
         await fs.writeFile(articleFile, JSON.stringify(article, null, 2));
         await this.updateMetadata(article);
@@ -71,6 +73,11 @@ class ArticleService {
                 updatedArticle.tags,
                 updatedArticle.keywords
             );
+            updatedArticle.readingTime =
+                nextContent === undefined
+                    ? (existingArticle.readingTime ??
+                      computeReadingTime(existingArticle.content))
+                    : computeReadingTime(nextContent);
             await fs.writeFile(
                 articleFile,
                 JSON.stringify(updatedArticle, null, 2)
@@ -133,6 +140,8 @@ class ArticleService {
             updatedAt: article.updatedAt,
             locale: article.locale,
             published: article.published || false,
+            featured: Boolean(article.featured),
+            readingTime: article.readingTime,
             image: article.image,
             tags: article.tags,
         };
@@ -358,6 +367,52 @@ class ArticleService {
         });
         const articles = allArticles.slice(0, limit);
         return articles;
+    }
+
+    /**
+     * Resolve the single featured spotlight article and remaining latest articles
+     * for the homepage in one pass over all published entries for the locale.
+     *
+     * - Picks the most recently updated article with `featured === true`.
+     * - Falls back to the newest published article when none are marked featured.
+     * - Excludes the selected featured article from `articles` so it never duplicates.
+     */
+    async getFeaturedAndLatestByLocale(
+        locale: string,
+        limit: number = 20
+    ): Promise<{
+        featured: ArticleMetadata | null;
+        articles: ArticleMetadata[];
+    }> {
+        const metadataMap = await this.getMetadataMap();
+        const allArticles: ArticleMetadata[] = [];
+        Object.values(metadataMap).forEach((entries) => {
+            entries.forEach((article) => {
+                if (article.locale === locale && article.published) {
+                    allArticles.push(article);
+                }
+            });
+        });
+
+        if (allArticles.length === 0) {
+            return { featured: null, articles: [] };
+        }
+
+        allArticles.sort((a, b) => {
+            const timeA = new Date(a.updatedAt || a.createdAt || "0").getTime();
+            const timeB = new Date(b.updatedAt || b.createdAt || "0").getTime();
+            return timeB - timeA;
+        });
+
+        const featured =
+            allArticles.find((article) => Boolean(article.featured)) ??
+            allArticles[0];
+
+        const articles = allArticles
+            .filter((article) => article.id !== featured.id)
+            .slice(0, limit);
+
+        return { featured, articles };
     }
 }
 

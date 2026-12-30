@@ -759,7 +759,6 @@
                 }
             }
         },
-
         "article_form": {
             "sections": {
                 "basic": "Basic Information",
@@ -778,7 +777,8 @@
                 "addKeyword": "Add keyword",
                 "addTag": "Add tag",
                 "publishNow": "Publish now",
-                "mediumExportUrl": "Medium export URL"
+                "mediumExportUrl": "Medium export URL",
+                "featured": "Featured on homepage"
             },
             "placeholders": {
                 "title": "Enter article title",
@@ -796,7 +796,8 @@
                     "published": "The article will be publicly available immediately",
                     "draft": "The article will be saved as a draft"
                 },
-                "mediumExport": "Paste this URL into Medium → Import a story. Works for drafts too (no need to publish here first)."
+                "mediumExport": "Paste this URL into Medium → Import a story. Works for drafts too (no need to publish here first).",
+                "featured": "Display in the top hero spotlight (newest featured wins if multiple are enabled)"
             },
             "buttons": {
                 "generateSlug": "AI generate slug",
@@ -818,7 +819,6 @@
                 "keywordsCommaNote": "Convert Chinese commas to English commas"
             }
         },
-
         "cover_image_selector": {
             "title": "Select Article Cover Image",
             "input": {
@@ -853,7 +853,6 @@
                 "removeConfirm": "Are you sure you want to remove this image?"
             }
         },
-
         "pexels_image_picker": {
             "title": "Select Pexels Image",
             "search": {
@@ -877,7 +876,6 @@
                 "loadImagesFailed": "Failed to load images"
             }
         },
-
         "giphy_gif_picker": {
             "title": "Select from Giphy",
             "attribution": "Powered By GIPHY",
@@ -904,7 +902,6 @@
                 "searchFailed": "Failed to load Giphy results"
             }
         },
-
         "block_note_editor": {
             "fullscreen": {
                 "browser": "Fullscreen Mode",
@@ -1080,7 +1077,13 @@
             "title": "Latest Articles",
             "more": "More Articles",
             "emptyTitle": "No Articles Found",
-            "emptyDescription": "No articles available in the current language."
+            "emptyDescription": "No articles available in the current language.",
+            "featuredBadge": "FEATURED",
+            "aboutEyebrow": "ABOUT THIS SITE",
+            "topicsTitle": "Topics",
+            "allTags": "All tags",
+            "allTagsShort": "All",
+            "readingTime": "{minutes} min read"
         },
         "article": {
             "summary": "Summary",
@@ -1197,7 +1200,6 @@
             "and": "and",
             "present": "PRESENT"
         },
-
         "search": {
             "placeholder": "Search articles, tutorials, and more...",
             "title": "Search Articles",

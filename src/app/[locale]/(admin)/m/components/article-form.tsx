@@ -97,6 +97,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
         tags: initialData.tags || [],
         locale: initialData.locale || defaultLocale,
         published: initialData.published ?? false,
+        featured: initialData.featured ?? false,
     });
 
     const [loading, setLoading] = useState(false);
@@ -516,8 +517,9 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
                                     color: "text.secondary",
                                     display: "block",
                                     mt: 0.5,
-                                    ml: 4
-                                }}>
+                                    ml: 4,
+                                }}
+                            >
                                 {t("helper.contentTip")}
                             </Typography>
                         </Box>
@@ -798,8 +800,9 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
                                                 variant="body2"
                                                 sx={{
                                                     color: "text.secondary",
-                                                    py: 1
-                                                }}>
+                                                    py: 1,
+                                                }}
+                                            >
                                                 {t("helper.noKeywords")}
                                             </Typography>
                                         )}
@@ -849,7 +852,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
                                             <Typography
                                                 variant="body1"
                                                 sx={{
-                                                    fontWeight: 500
+                                                    fontWeight: 500,
                                                 }}
                                             >
                                                 {t("labels.publishNow")}
@@ -857,7 +860,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
                                             <Typography
                                                 variant="caption"
                                                 sx={{
-                                                    color: "text.secondary"
+                                                    color: "text.secondary",
                                                 }}
                                             >
                                                 {formData.published
@@ -865,6 +868,41 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
                                                           "helper.publish.published"
                                                       )
                                                     : t("helper.publish.draft")}
+                                            </Typography>
+                                        </Box>
+                                    }
+                                    sx={{ mb: 3 }}
+                                />
+                                <FormControlLabel
+                                    control={
+                                        <Switch
+                                            checked={Boolean(formData.featured)}
+                                            onChange={(e) =>
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    featured: e.target.checked,
+                                                }))
+                                            }
+                                            color="primary"
+                                        />
+                                    }
+                                    label={
+                                        <Box>
+                                            <Typography
+                                                variant="body1"
+                                                sx={{
+                                                    fontWeight: 500,
+                                                }}
+                                            >
+                                                {t("labels.featured")}
+                                            </Typography>
+                                            <Typography
+                                                variant="caption"
+                                                sx={{
+                                                    color: "text.secondary",
+                                                }}
+                                            >
+                                                {t("helper.featured")}
                                             </Typography>
                                         </Box>
                                     }

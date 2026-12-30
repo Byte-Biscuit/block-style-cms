@@ -79,6 +79,7 @@ export const DELETE = withTiming(async (_: NextRequest, ...args: unknown[]) => {
         }
         await articleService.deleteArticle(slug, id);
         revalidatePath("/[locale]/m", "layout");
+        revalidatePath("/[locale]", "page");
         return success("Article deleted successfully", { slug, id });
     } catch (error) {
         const errorMessage =

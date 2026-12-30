@@ -117,11 +117,13 @@ export const POST = withTiming(async (request) => {
             locale: articleData.locale,
             image: articleData.image,
             published: articleData.published,
+            featured: articleData.featured ?? false,
             createdAt: now,
             updatedAt: now,
         };
         await articleService.saveArticle(article);
         revalidatePath("/[locale]/m", "layout");
+        revalidatePath("/[locale]", "page");
         return success("Article created successfully", {
             slug: articleData.slug,
             locale: articleData.locale,
@@ -158,6 +160,7 @@ export const PUT = withTiming(async (request) => {
         }
         await articleService.updateArticle(article);
         revalidatePath("/[locale]/m", "layout");
+        revalidatePath("/[locale]", "page");
         return success("Article updated successfully", {
             slug: article.slug,
             language: article.locale,

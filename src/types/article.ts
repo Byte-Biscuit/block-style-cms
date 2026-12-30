@@ -95,6 +95,8 @@ export function createArticleSchemas(t: TranslationFunction) {
         content: contentSchema,
         locale: localeSchema,
         published: z.boolean().optional(),
+        featured: z.boolean().optional(),
+        readingTime: z.number().int().nonnegative().optional(),
     });
 
     // Draft schema: only title + slug required, other fields can be empty

@@ -91,7 +91,7 @@ export default function ArticleItem({
 
                     <h2
                         title={title}
-                        className="mb-2 line-clamp-1 text-xl leading-tight font-bold text-gray-900 group-hover:text-blue-600 dark:text-gray-100 dark:group-hover:text-blue-400"
+                        className="mb-2 line-clamp-1 font-bold text-gray-900 text-xl leading-tight transition-colors duration-200 group-hover:text-editorial-accent dark:text-gray-100 dark:group-hover:text-editorial-accent-dark"
                     >
                         <span className="heading-underline-animate">
                             {title}

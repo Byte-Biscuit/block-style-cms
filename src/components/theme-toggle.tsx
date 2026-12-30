@@ -63,6 +63,7 @@ export function ThemeToggle() {
                 anchorEl={anchorEl}
                 open={Boolean(anchorEl)}
                 onClose={handleClose}
+                disableScrollLock
                 anchorOrigin={{
                     vertical: "bottom",
                     horizontal: "right",

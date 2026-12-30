@@ -50,6 +50,22 @@
     --color-gray-900: oklch(0.21 0.034 264.665);
     --color-gray-950: oklch(0.13 0.028 261.692);
 
+    /* Editorial magazine tokens (homepage redesign) */
+    --color-editorial-accent: #c85a32;
+    --color-editorial-accent-hover: #b14b26;
+    --color-editorial-accent-soft: #fdf1ec;
+    --color-editorial-accent-dark: #e07a53;
+    --color-editorial-accent-soft-dark: #2d1a13;
+    --color-editorial-canvas: #fafaf9;
+    --color-editorial-surface: #ffffff;
+    --color-editorial-subtle: #f4f4f2;
+    --color-editorial-border: #e5e5e1;
+    --color-editorial-border-strong: #d4d4ce;
+    --color-editorial-canvas-dark: #0c0c0d;
+    --color-editorial-surface-dark: #141416;
+    --color-editorial-subtle-dark: #1c1c1f;
+    --color-editorial-border-dark: #27272a;
+
     /* Line heights */
     --line-height-11: 2.75rem;
     --line-height-12: 3rem;
@@ -112,30 +128,88 @@
     list-style: dash;
 }
 
-/* Article list title styles*/
+/* Subtle paper dot-matrix fallback surface for coverless editorial cards */
+@utility editorial-dot-pattern {
+    background-color: var(--color-editorial-subtle);
+    background-image: radial-gradient(
+        rgba(24, 24, 27, 0.08) 1px,
+        transparent 1px
+    );
+    background-size: 16px 16px;
+
+    @variant dark {
+        background-color: var(--color-editorial-subtle-dark);
+        background-image: radial-gradient(
+            rgba(244, 244, 245, 0.09) 1px,
+            transparent 1px
+        );
+    }
+}
+
+/* Article list title styles (unified editorial terracotta gradient underline) */
 @utility heading-underline-animate {
     background: linear-gradient(
             to right,
-            var(--color-primary-600),
-            var(--color-primary-400)
+            var(--color-editorial-accent),
+            #e58b67
         )
         no-repeat;
     background-size: 0 2px;
-    background-position: right bottom;
-    transition: background-size 1.3s;
+    background-position: right calc(100% - 1px);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-size 1.1s ease;
 
     &:hover {
         background-size: 100% 2px;
-        background-position: left bottom;
+        background-position: left calc(100% - 1px);
     }
 
     @variant dark {
         background-image: linear-gradient(
             to right,
-            var(--color-primary-400),
-            var(--color-primary-300)
+            var(--color-editorial-accent-dark),
+            #f0a384
         );
     }
+}
+
+.group:hover .heading-underline-animate {
+    background-size: 100% 2px;
+    background-position: left calc(100% - 1px);
+}
+
+/* Editorial magazine card title gradient underline animation (light/dark terracotta) */
+@utility editorial-underline-animate {
+    background: linear-gradient(
+            to right,
+            var(--color-editorial-accent),
+            #e58b67
+        )
+        no-repeat;
+    background-size: 0 2px;
+    background-position: right calc(100% - 1px);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-size 1.1s ease;
+
+    &:hover {
+        background-size: 100% 2px;
+        background-position: left calc(100% - 1px);
+    }
+
+    @variant dark {
+        background-image: linear-gradient(
+            to right,
+            var(--color-editorial-accent-dark),
+            #f0a384
+        );
+    }
+}
+
+.group:hover .editorial-underline-animate {
+    background-size: 100% 2px;
+    background-position: left calc(100% - 1px);
 }
 /* Contact input styles */
 @utility contact-input-style {

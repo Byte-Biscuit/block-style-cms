@@ -14,7 +14,7 @@
         "typecheck": "tsc --build"
     },
     "dependencies": {
-        "@better-auth/api-key": "^1.7.3",
+        "@better-auth/api-key": "^1.7.32",
         "@blocknote/code-block": "^0.57.0",
         "@blocknote/core": "^0.57.0",
         "@blocknote/mantine": "^0.57.0",
@@ -35,10 +35,10 @@
         "@mui/material": "^9.5.0",
         "@mui/material-nextjs": "^9.5.0",
         "algoliasearch": "^5.57.0",
-        "better-auth": "^1.7.3",
+        "better-auth": "^1.7.32",
         "better-sqlite3": "^13.0.3",
         "clsx": "^2.1.1",
-        "dompurify": "^3.4.17",
+        "dompurify": "^3.5.2",
         "hi-base32": "^0.6.0",
         "jsdom": "^30.0.1",
         "katex": "^0.19.1",
@@ -49,7 +49,7 @@
         "next": "^16.4.6",
         "next-intl": "^4.13.7",
         "next-themes": "^0.4.6",
-        "node-html-parser": "^9.0.7",
+        "node-html-parser": "^9.1.0",
         "qrcode": "^1.5.4",
         "react": "19.3.1",
         "react-dom": "19.2.8",
@@ -67,7 +67,12 @@
     },
     "overrides": {
         "better-sqlite3": "$better-sqlite3",
-        "dompurify": "$dompurify"
+        "cross-spawn": "^7.1.2",
+        "dompurify": "$dompurify",
+        "domutils": "^4.1.2",
+        "es-toolkit": "^1.54.0",
+        "parse5": "^8.1.1",
+        "vite": "^8.4.6"
     },
     "devDependencies": {
         "@biomejs/biome": "2.5.12",
